@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="hi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgriTwin | मंडी तुलना</title>
+<style>
+body{font:17px system-ui;background:#f5f6ed;color:#163b31;margin:4vw auto;max-width:960px;padding:0 18px}
+h1{font-size:clamp(26px,4vw,42px)}form,article{background:white;padding:22px;border-radius:16px;margin:18px 0}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px}
+label{display:grid;gap:6px}input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #abc0b4;min-width:0}
+button{background:#14604a;color:white;cursor:pointer;margin-top:18px}small{color:#54665b}article:first-child{border:2px solid #14604a}
+strong{font-size:24px}p{line-height:1.6}h3{margin-bottom:8px}
+</style>
+<main><b>AgriTwin AI</b><h1>मंडी तुलना और मुनाफ़ा</h1>
+<form id="calculator">
+<section>
+<label>फसल<select id="crop"><option value="Soyabean">सोयाबीन</option><option value="Wheat">गेहूँ</option></select></label>
+<label>बिक्री की मात्रा (क्विंटल)<input id="quantity" type="number" min=".01" step=".01" required></label>
+<label>खेती की कुल लागत (₹)<input id="cost" type="number" min="0" step=".01" required></label>
+</section>
+<button type="button" id="archive">पुराने भाव भरें</button>
+<p id="source">एक ही दिन के भाव भरें। हर मंडी का कुल किराया और कमीशन अलग दर्ज करें।</p>
+<div id="markets"></div>
+<button>मंडियों की तुलना करें</button>
+</form>
+<div id="results" aria-live="polite"></div>
+</main>
+<script>
+const names=['इंदौर','भोपाल','इटारसी'];
+const archivePrices={Soyabean:['27 मई 2017',2895,2630,2660],Wheat:['20 जून 2017',1750,1610,1535]};
+function compare(quantity,cost,offers){
+  const money=x=>Math.round(x*100)/100;
+  return offers.map(({name,price,transport,commission})=>{
+    const gross=money(quantity*price);
+    const fee=money(gross*commission/100);
+    const net=money(gross-fee-transport);
+    return {name,gross,fee,net,profit:money(net-cost),transport};
+  }).sort((a,b)=>b.profit-a.profit);
+}
+const get=id=>document.getElementById(id);
+const format=x=>x.toLocaleString('hi-IN',{style:'currency',currency:'INR'});
+get('markets').innerHTML=names.map((name,i)=>'<h3>'+name+'</h3><section>'+['भाव (₹/क्विंटल)','कुल किराया (₹)','कमीशन (%)'].map((label,j)=>'<label>'+label+'<input required type="number" step=".01" min="'+(j===0?'.01':'0')+'" '+(j===2?'max="100"':'')+' id="v'+i+j+'"></label>').join('')+'</section>').join('');
+get('calculator').oninput=()=>get('results').replaceChildren();
+get('crop').onchange=()=>{
+  names.forEach((_,i)=>get('v'+i+'0').value='');
+  get('source').textContent='एक ही दिन के भाव भरें। हर मंडी का कुल किराया और कमीशन अलग दर्ज करें।';
+};
+get('archive').onclick=()=>{
+  const [date,...prices]=archivePrices[get('crop').value];
+  names.forEach((_,i)=>get('v'+i+'0').value=prices[i]);
+  get('source').textContent='ऐतिहासिक भाव • '+date+' • AGMARKNET। आज के भाव के लिए तीनों दरें बदलें।';
+  get('results').replaceChildren();
+};
+get('calculator').onsubmit=e=>{
+  e.preventDefault();
+  const offers=names.map((name,i)=>({name,price:+get('v'+i+'0').value,transport:+get('v'+i+'1').value,commission:+get('v'+i+'2').value}));
+  const ranked=compare(+get('quantity').value,+get('cost').value,offers);
+  get('results').innerHTML=ranked.map(r=>'<article><b>'+r.name+(r.profit===ranked[0].profit?' • सबसे अच्छा विकल्प':'')+'</b><p><strong>'+(r.profit<0?'घाटा ':'मुनाफ़ा ')+format(Math.abs(r.profit))+'</strong></p>कुल बिक्री '+format(r.gross)+' · किराया '+format(r.transport)+' · कमीशन '+format(r.fee)+'<p>बिक्री से शुद्ध प्राप्ति '+format(r.net)+'</p></article>').join('');
+};
+</script>
+</html>

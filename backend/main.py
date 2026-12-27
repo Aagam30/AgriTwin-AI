@@ -143,3 +143,11 @@ def profit(body:Scenario):
     changed=simulate(rain.estimate)
     return {"original":original,"changed":changed,"profit_change_rs":round(changed["profit_rs"]-original["profit_rs"],2),
             "rain_sensitivity_rs":sorted(simulate(s)["profit_rs"] for s in (rain.low,rain.high))}
+
+from fastapi.staticfiles import StaticFiles
+
+@app.get("/api/districts")
+def districts():
+    return table("data/processed/points.csv").district.tolist()
+
+app.mount("/", StaticFiles(directory=ROOT / "web" / "dashboard", html=True), name="dashboard")

@@ -1,0 +1,125 @@
+const $ = id => document.getElementById(id)
+const words = {
+ region:['मध्य प्रदेश','Madhya Pradesh'],title:['किसान डैशबोर्ड','Farm dashboard'],
+ crop:['फसल','Crop'],soy:['सोयाबीन','Soybean'],wheat:['गेहूँ','Wheat'],
+ district:['जिला','District'],year:['फसल वर्ष','Crop year'],yield:['अनुमानित उपज','Estimated yield'],
+ unit:['किलो प्रति हेक्टेयर','kg per hectare'],risk:['उपज घटने का जोखिम','Yield decline risk'],
+ riskHelp:['कम से कम 20% गिरावट की संभावना। चेतावनी के लिए सत्यापित नहीं।','Probability of a decline of at least 20%. Not validated for alerts.'],
+ custom:['अपने मौसम के आँकड़े डालें','Use your weather data'],
+ weatherHelp:['पहले 90 दिनों की बारिश (मिमी), न्यूनतम और अधिकतम तापमान (°C) क्रम से भरें। सोयाबीन के लिए 1 जून, गेहूँ के लिए 1 अक्टूबर से।','Enter 90 daily rows of rainfall (mm), minimum and maximum temperature (°C), starting June 1 for soybean or October 1 for wheat.'],
+ history:['2 से 4 साल पहले की 2 या 3 उपज (किलो/हेक्टेयर)','2 or 3 yields from years 2–4 ago (kg/ha)'],
+ csv:['CSV फ़ाइल','CSV file'],template:['CSV नमूना डाउनलोड करें','Download CSV template'],
+ predict:['अनुमान देखें','Predict'],restore:['पुराने आँकड़े देखें','Return to archive'],
+ market:['मंडी भाव','Mandi prices'],days:['दिन','days'],archive:['2017 के ऐतिहासिक अनुमान। आज के भाव उपलब्ध नहीं हैं।','Historical forecasts from 2017. Current prices unavailable.'],
+ profit:['मुनाफ़ा और घाटा','Profit and loss'],changes:['बदलाव (%)','Changes (%)'],calculate:['गणना करें','Calculate'],
+ area_ha:['रकबा (हेक्टेयर)','Area (ha)'],yield_kg_ha:['उपज (किलो/हेक्टेयर)','Yield (kg/ha)'],
+ rain_mm:['बारिश (मिमी)','Rainfall (mm)'],price_rs_q:['भाव (₹/क्विंटल)','Price (₹/quintal)'],
+ cultivation_rs:['खेती की लागत (₹)','Cultivation cost (₹)'],transport_rs:['कुल किराया (₹)','Transport (₹)'],
+ commission_pct:['कमीशन (%)','Commission (%)'],rain:['बारिश','Rainfall'],price:['भाव','Price'],
+ cultivation:['खेती की लागत','Cultivation cost'],transport:['किराया','Transport'],commission:['कमीशन','Commission'],
+ before:['पहले','Before'],after:['बदलाव के बाद','After changes'],difference:['मुनाफ़े में बदलाव','Profit change'],
+ range:['बारिश के अनुमान से संभावित सीमा','Rainfall sensitivity range'],online:['सेवा चालू','Connected'],
+ offline:['सेवा बंद','Offline'],loading:['लोड हो रहा है…','Loading…'],error:['डेटा उपलब्ध नहीं है। जानकारी जाँचें।','Data unavailable. Check your inputs.'],
+ bad:['90 पंक्तियाँ और 2 या 3 पुरानी उपज जाँचें।','Check the 90 rows and 2 or 3 past yields.'],
+ historical:['ऐतिहासिक अनुमान • दिन 90 तक','Historical estimate • through day 90'],
+ provided:['आपके आँकड़ों पर अनुमान • दिन 90','Estimate from your data • day 90'],
+ origin:['आधार तिथि','As of'],target:['अनुमान की तारीख','Forecast date'],q:['प्रति क्विंटल','per quintal'],
+ loss:['घाटा','Loss'],gain:['मुनाफ़ा','Profit']
+}
+const places={"AGAR MALWA": "आगर-मालवा", "ALIRAJPUR": "अलीराजपुर", "ANUPPUR": "अनूपपुर", "ASHOKNAGAR": "अशोकनगर", "BALAGHAT": "बालाघाट", "BARWANI": "बड़वानी", "BETUL": "बैतूल", "BHIND": "भिंड", "BHOPAL": "भोपाल", "BURHANPUR": "बुरहानपुर", "CHHATARPUR": "छतरपुर", "CHHINDWARA": "छिंदवाड़ा", "DAMOH": "दमोह", "DATIA": "दतिया", "DEWAS": "देवास", "DHAR": "धार", "DINDORI": "डिंडोरी", "GUNA": "गुना", "GWALIOR": "ग्वालियर", "HARDA": "हरदा", "HOSHANGABAD": "होशंगाबाद", "INDORE": "इंदौर", "JABALPUR": "जबलपुर", "JHABUA": "झाबुआ", "KATNI": "कटनी", "KHANDWA": "खंडवा", "KHARGONE": "खरगोन", "MANDLA": "मंडला", "MANDSAUR": "मंदसौर", "MORENA": "मुरैना", "NARSINGHPUR": "नरसिंहपुर", "NEEMUCH": "नीमच", "PANNA": "पन्ना", "RAISEN": "रायसेन", "RAJGARH": "राजगढ़", "RATLAM": "रतलाम", "REWA": "रीवा", "SAGAR": "सागर", "SATNA": "सतना", "SEHORE": "सीहोर", "SEONI": "सिवनी", "SHAHDOL": "शहडोल", "SHAJAPUR": "शाजापुर", "SHEOPUR": "श्योपुर", "SHIVPURI": "शिवपुरी", "SIDHI": "सीधी", "SINGRAULI": "सिंगरौली", "TIKAMGARH": "टीकमगढ़", "UJJAIN": "उज्जैन", "UMARIA": "उमरिया", "VIDISHA": "विदिशा"}
+let lang=localStorage.getItem('language')==='en'?1:0
+const t=k=>words[k][lang]
+const place=x=>lang?x:places[x]||x
+const fmt=x=>Number(x).toLocaleString('en-IN',{maximumFractionDigits:2})
+const money=x=>'₹'+fmt(x)
+const base=['area_ha','yield_kg_ha','rain_mm','price_rs_q','cultivation_rs','transport_rs','commission_pct']
+const changes=['rain','yield','price','cultivation','transport','commission']
+function input(key,id,min,max,initial){
+ const label=document.createElement('label')
+ label.innerHTML='<span data-t="'+key+'"></span><input type="number" step="any" required>'
+ const box=label.lastChild
+ Object.assign(box,{name:id,min,max,value:initial})
+ return label
+}
+for(const id of base) $('base').append(input(id,id,['area_ha','yield_kg_ha','price_rs_q'].includes(id)?0.001:0,id==='commission_pct'?100:1e8,''))
+for(const id of changes) $('adjust').append(input(id,id+'_change_pct',-100,1000,0))
+let current,quotes,profit,connected=false,revision=0,marketRevision=0,profitRevision=0
+function translate(){
+ document.documentElement.lang=lang?'en':'hi'
+ document.title='AgriTwin AI | '+t('title')
+ $('horizon').setAttribute('aria-label',t('days'))
+ $('lang').textContent=lang?'हिन्दी':'English'
+ $('lang').lang=lang?'hi':'en'
+ document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t))
+ for(const option of $('district').options) option.textContent=place(option.value)
+ $('health').textContent=t(connected?'online':'offline')
+ render()
+}
+$('lang').onclick=()=>{lang=1-lang;localStorage.setItem('language',lang?'en':'hi');translate()}
+async function request(path,body){
+ const res=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+ if(!res.ok) throw Error(res.status)
+ return res.json()
+}
+function render(){
+ $('estimate').textContent=current?.yield_kg_ha!=null?fmt(current.yield_kg_ha):'—'
+ $('risk').textContent=current?.decline_probability!=null?fmt(current.decline_probability*100)+'%':'—'
+ $('source').textContent=current?.error?t(current.error):current?t(current.cutoff?'historical':'provided')+(current.cutoff?' · '+current.cutoff:''):t('loading')
+ $('quotes').innerHTML=quotes?.map(q=>'<article><b>'+place(q.market)+'</b><strong>'+money(q.forecast)+'</strong><small>'+t('q')+'</small><p>'+t('origin')+' '+q.origin+'<br>'+t('target')+' '+q.target_date+'</p></article>').join('')||t(quotes===false?'error':'loading')
+ const card=(label,x)=>'<article>'+t(label)+'<strong>'+t(x.profit_rs<0?'loss':'gain')+' '+money(Math.abs(x.profit_rs))+'</strong>'+fmt(x.quantity_q)+' '+t('q').replace('per ','').replace('प्रति ','')+'</article>'
+ $('result').innerHTML=profit?.error?t(profit.error):profit?'<div class="pair">'+card('before',profit.original)+card('after',profit.changed)+'</div>'+t('difference')+' '+money(profit.profit_change_rs)+'<p>'+t('range')+' '+profit.rain_sensitivity_rs.map(money).join(' – ')+'</p>':''
+}
+async function loadEstimate(body){
+ const id=++revision
+ current=null
+ render()
+ try{
+  const query=new URLSearchParams({crop:$('crop').value,district:$('district').value,year:$('year').value})
+  const result=body?await request('/api/predict',body):await Promise.all([request('/api/yield?'+query),request('/api/risk?'+query)]).then(([y,r])=>({...y,decline_probability:r.decline_probability}))
+  if(id===revision) current=result
+ }catch{if(id===revision) current={error:'error'}}
+ render()
+}
+async function loadQuotes(){
+ const id=++marketRevision
+ quotes=null
+ render()
+ try{
+  const result=await request('/api/mandi?crop='+$('crop').value+'&horizon='+$('horizon').value)
+  if(id===marketRevision) quotes=result.forecasts
+ }catch{if(id===marketRevision) quotes=false}
+ render()
+}
+$('district').onchange=$('year').onchange=$('restore').onclick=()=>loadEstimate()
+$('horizon').onchange=loadQuotes
+$('crop').onchange=()=>{profit=null;profitRevision++;loadEstimate();loadQuotes()}
+$('file').onchange=async()=>{if($('file').files.length) $('daily').value=await $('file').files[0].text()}
+$('weather').onsubmit=e=>{
+ e.preventDefault()
+ const lines=$('daily').value.trim().split(/\r?\n/)
+ if(lines[0].trim()==='rain_mm,min_c,max_c') lines.shift()
+ const rows=lines.map(line=>line.split(',').map(v=>v.trim()?Number(v):NaN))
+ const history=$('history').value.split(',').map(Number)
+ if(rows.length!==90||rows.some(r=>r.length!==3||!r.every(Number.isFinite))||![2,3].includes(history.length)||history.some(v=>!(v>0))){
+  revision++;current={error:'bad'};render();return
+ }
+ loadEstimate({crop:$('crop').value,prior_yields_kg_ha:history,weather:rows.map(([rain_mm,min_c,max_c])=>({rain_mm,min_c,max_c}))})
+}
+$('scenario').oninput=()=>{profitRevision++;profit=null;render()}
+$('scenario').onsubmit=async e=>{
+ e.preventDefault()
+ const id=++profitRevision
+ const data={crop:$('crop').value}
+ for(const [key,value] of new FormData(e.target)) data[key]=Number(value)
+ try{const result=await request('/api/profit',data);if(id===profitRevision)profit=result}
+ catch{if(id===profitRevision)profit={error:'error'}}
+ render()
+}
+translate()
+request('/health').then(()=>{connected=true;translate()}).catch(()=>{})
+request('/api/districts').then(list=>{
+ for(const name of list) $('district').add(new Option(place(name),name))
+ $('district').value='INDORE'
+ loadEstimate()
+}).catch(()=>{current={error:'error'};render()})
+loadQuotes()

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgriTwin AI | किसान डैशबोर्ड</title>
+<link rel="stylesheet" href="/dashboard.css">
+<script type="module" src="/dashboard.js"></script>
+</head>
+<body>
+<header><div class="wrap"><strong>AgriTwin <span>AI</span></strong><span id="health" role="status"></span><button id="lang" lang="en">English</button></div></header>
+<main class="wrap">
+<div class="intro"><div><small data-t="region"></small><h1 data-t="title"></h1></div><nav><a href="#prices" data-t="market"></a><a href="#profit" data-t="profit"></a></nav></div>
+<section class="panel">
+<div class="filters">
+<label><span data-t="crop"></span><select id="crop"><option value="Soyabean" data-t="soy"></option><option value="Wheat" data-t="wheat"></option></select></label>
+<label><span data-t="district"></span><select id="district"></select></label>
+<label><span data-t="year"></span><select id="year"><option>2013</option><option>2012</option></select></label>
+</div>
+<p id="source" role="status"></p>
+<div class="pair" aria-live="polite">
+<article><h2 data-t="yield"></h2><strong id="estimate">—</strong><small data-t="unit"></small></article>
+<article><h2 data-t="risk"></h2><strong id="risk">—</strong><small data-t="riskHelp"></small></article>
+</div>
+<details><summary data-t="custom"></summary>
+<form id="weather">
+<p data-t="weatherHelp"></p>
+<div class="fields"><label><span data-t="history"></span><input id="history" required placeholder="1000,1200,1150"></label>
+<label><span data-t="csv"></span><input type="file" accept=".csv,text/csv" id="file"></label></div>
+<a href="/weather-template.csv" download data-t="template"></a>
+<textarea id="daily" required rows="5" placeholder="rain_mm,min_c,max_c" aria-label="rain_mm,min_c,max_c"></textarea>
+<button data-t="predict"></button><button type="button" id="restore" data-t="restore"></button>
+</form></details>
+</section>
+<section id="prices" class="panel">
+<div class="heading"><h2 data-t="market"></h2><select id="horizon" aria-label="Forecast horizon"><option value="7">7</option><option value="15">15</option><option value="30">30</option></select><span data-t="days"></span></div>
+<p data-t="archive"></p>
+<div id="quotes" aria-live="polite"></div>
+</section>
+<section id="profit" class="panel">
+<h2 data-t="profit"></h2>
+<form id="scenario">
+<div class="fields" id="base"></div>
+<details><summary data-t="changes"></summary><div class="fields" id="adjust"></div></details>
+<button data-t="calculate"></button>
+</form>
+<div id="result" aria-live="polite"></div>
+</section>
+</main>
+</body></html>

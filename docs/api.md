@@ -8,3 +8,5 @@ From the repository root run python -m pip install -r requirements.txt, then pyt
 - POST /api/profit accepts crop, area_ha, yield_kg_ha, rain_mm, price_rs_q, cultivation_rs, transport_rs and commission_pct. Optional percentage changes are relative to the starting values. Rainfall sensitivity uses the historical regression interval and does not imply causality.
 
 The API is stateless and has no account integration. Use the trusted model files distributed with this repository.
+
+Open http://127.0.0.1:8000/ for the bilingual dashboard. GET /api/districts serves the historical district list. The dashboard uses same-origin requests and needs no separate frontend server.

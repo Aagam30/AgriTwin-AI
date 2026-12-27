@@ -1,0 +1,26 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+p=pd.read_csv('reports/predictions/climate_risk_predictions.csv')
+assert (p.train_end<=p.year-2).all()
+a=p.query("model=='Rate'")
+assert len(a)*4==len(p)
+assert (a.risk==(a.yield_kg_ha<=.8*a.prior_yield_mean)).all()
+counts=pd.DataFrame({t:a.groupby('crop').decline_pct.apply(lambda s:(s>=t).sum()) for t in [15,20,25]})
+counts.to_csv('reports/metrics/climate_risk_thresholds.csv')
+print(counts)
+fig,axes=plt.subplots(1,2,figsize=(12,5),sharey=True)
+for ax,(crop,g) in zip(axes,p.groupby('crop')):
+    q=g.groupby(['year','model']).probability.mean().unstack()
+    actual=g.groupby('year').risk.mean()
+    ax.bar(actual.index,100*actual,color='#c6d5df',label='Observed')
+    for name,color in [('Rate','#34465d'),('Logistic','#007d6d'),('Forest','#af5c14')]:
+        ax.plot(q.index,100*q[name],marker='o',label=name,color=color)
+    ax.set(title=crop,xticks=q.index,xlabel='Crop year')
+    ax.tick_params(axis='x',rotation=40)
+    ax.grid(axis='y',alpha=.2)
+    ax.spines[['top','right']].set_visible(False)
+axes[0].set_ylabel('Districts with decline / mean predicted risk (%)')
+axes[1].legend(frameon=False)
+fig.suptitle('Day 90 yield decline risk | At least 20% below district history',fontsize=15)
+fig.tight_layout()
+fig.savefig('reports/figures/climate_risk_risk.png',dpi=160)

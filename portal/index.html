@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="hi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgriTwin | मेरे खेत</title>
+<style>
+body{margin:6vh auto;padding:0 20px;max-width:820px;background:#f5f6ed;color:#163b31;font:17px system-ui}
+header{display:flex;align-items:center;justify-content:space-between}h1{font-size:clamp(28px,5vw,44px)}
+form,article{background:white;padding:20px;border-radius:16px;margin:16px 0}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+label{display:grid;gap:6px}input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #abc0b4;min-width:0}
+button{background:#14604a;color:white;cursor:pointer;margin:12px 8px 0 0}button:disabled{opacity:.6}
+article button{background:white;color:#14604a}#status{color:#874113}
+</style>
+<main>
+<header><b>AgriTwin AI</b><button id="logout" hidden>लॉग आउट</button></header>
+<h1>मेरे खेत</h1>
+<p id="status" role="status"></p>
+<button id="login" disabled>Google से साइन इन करें</button>
+<div id="account" hidden>
+<form id="farm">
+<section>
+<label>खेत का नाम<input name="name" required maxlength="80"></label>
+<label>जिला<select name="district" required></select></label>
+<label>फसल<select name="crop"><option value="Soyabean">सोयाबीन</option><option value="Wheat">गेहूँ</option></select></label>
+<label>रकबा (हेक्टेयर)<input name="area_ha" type="number" min=".001" max="999999.999" step=".001" required></label>
+<label>बुवाई की तारीख<input name="sowing_date" type="date" required></label>
+</section>
+<button id="save">खेत जोड़ें</button><button type="button" id="cancel" hidden>रद्द करें</button>
+</form>
+<div id="farms"></div>
+</div>
+</main>
+<script type="module" src="/main.js"></script>
+</html>

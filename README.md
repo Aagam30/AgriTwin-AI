@@ -55,3 +55,7 @@ data/processed/mp_mandi.csv retains source rows. Prices in INR per quintal, arri
 
 ## Feasibility
 2008–2013 is the shared calendar window. Weather coverage spans all 51 historical district names. Check missing district-years and align crop seasons to market dates before joining. Do not multiply annual yields by daily market rows for training.
+
+## Farmer accounts
+
+[Google login and farm registration](docs/farmer_portal.md) use the portal and supabase folders. The hosted project requires configuration.

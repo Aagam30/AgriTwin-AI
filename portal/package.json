@@ -1,0 +1,1 @@
+{"name":"agritwin-portal","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","test":"node access.test.js"},"dependencies":{"@electric-sql/pglite":"^0.6.4","@supabase/supabase-js":"^2.121.0","vite":"^8.4.6"}}

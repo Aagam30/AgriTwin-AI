@@ -25,3 +25,15 @@ assert client.get('/api/mandi?crop=Wheat&horizon=10').status_code==422
 assert client.get('/api/risk?crop=Wheat&district=unknown').status_code==404
 assert client.get('/docs').status_code==200
 print('API checks passed')
+assert client.get('/').status_code==200
+assert len(client.get('/api/districts').json())==51
+assert client.get('/api/ndvi?lat=0&lon=75').status_code==422
+assert client.get('/api/ndvi?lat=22&lon=75&end=2017-01-01').status_code==422
+assert client.get('/api/mandi?crop=Wheat&market=unknown').status_code==404
+for prompt,topic in [('उपज कितनी है','yield'),('mandi ka bhav','market'),('profit','profit'),('NDVI','ndvi'),('risk','risk')]:
+    assert topic in client.post('/api/assistant',json={'question':prompt}).json()['topics']
+assert client.post('/api/assistant',json={'question':'x'*351}).status_code==422
+assert client.post('/api/profit',json={**scenario,'commission_pct':101}).status_code==422
+assert client.post('/api/profit',json={**scenario,'commission_pct':60,'commission_change_pct':100}).status_code==422
+assert client.post('/api/predict',json={**body,'weather':[dict(rain_mm=1,min_c=31,max_c=30)]*90}).status_code==422
+print('Dashboard, input validation and assistant checks passed')

@@ -1,0 +1,7 @@
+services:
+  agritwin:
+    build: .
+    image: agritwin:local
+    ports:
+      - "127.0.0.1:${AGRITWIN_PORT:-8014}:8000"
+    restart: unless-stopped

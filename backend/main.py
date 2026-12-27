@@ -4,6 +4,9 @@ from typing import Annotated, Literal
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.staticfiles import StaticFiles
+from backend.satellite import router as satellite_router
+from backend.assistant import router as assistant_router
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from scripts.yield_features import features
 
@@ -144,16 +147,12 @@ def profit(body:Scenario):
     return {"original":original,"changed":changed,"profit_change_rs":round(changed["profit_rs"]-original["profit_rs"],2),
             "rain_sensitivity_rs":sorted(simulate(s)["profit_rs"] for s in (rain.low,rain.high))}
 
-from fastapi.staticfiles import StaticFiles
-
 @app.get("/api/districts")
 def districts():
     return table("data/processed/points.csv").district.tolist()
 
-from backend.satellite import router as satellite_router
 app.include_router(satellite_router)
 
-from backend.assistant import router as assistant_router
 app.include_router(assistant_router)
 
 app.mount("/", StaticFiles(directory=ROOT / "web" / "dashboard", html=True), name="dashboard")

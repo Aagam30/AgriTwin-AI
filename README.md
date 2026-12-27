@@ -2,6 +2,16 @@
 
 Madhya Pradesh soybean and wheat research prototype. Open [mandi comparison](web/mandi_comparison.html) or [what-if simulator](web/what_if.html) locally in a browser. Both accept user inputs. The simulator uses historical rainfall coefficients from reports/metrics/weather_stats.csv and displays the range implied by their confidence intervals. This is a sensitivity analysis, with no causal interpretation or live price feed.
 
+## Coverage
+
+The dashboard replays 2012–2013 yield and risk estimates for MP districts with sufficient history. Custom predictions use the same MP-trained models. Mandi forecasts use historical MP prices. The profit calculator accepts user-entered prices and costs, with rainfall sensitivity estimated from MP data. Sentinel-2 coverage is limited to 20–27° N and 74–83° E, a rectangle that extends beyond the state boundary.
+
+## Local dashboard
+
+Run **docker compose up -d --build** from the repository root. Open the [dashboard](http://127.0.0.1:8014/) or [FastAPI docs](http://127.0.0.1:8014/docs). Set AGRITWIN_PORT to use another local port. The Sentinel-2 map requires internet access.
+
+Run **docker compose exec agritwin python -m backend.test_api** for API checks. For browser checks, install Playwright with **python -m pip install playwright**, then run **python tests/dashboard.py** with Chrome installed. Set AGRITWIN_URL for a custom dashboard URL. Stop the deployment with **docker compose down**.
+
 ## Project progress
 
 | Area | Output |
@@ -19,7 +29,7 @@ The district historical yield baseline performed best in rolling validation. The
 
 ## Reproduction
 
-Use Python with pandas, numpy, requests, matplotlib, statsmodels, scikit-learn 1.6.1 and joblib. Run scripts from the repository root. Raw inputs and generated outputs are included.
+Install the research dependencies with **python -m pip install -r requirements-research.txt**. Run scripts from the repository root. Raw inputs and generated outputs are included.
 
 ```bash
 python scripts/collect.py

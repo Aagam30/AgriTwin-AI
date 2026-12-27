@@ -62,7 +62,7 @@ function input(key,id,min,max,initial){
  Object.assign(box,{name:id,min,max,value:initial})
  return label
 }
-for(const id of base) $('base').append(input(id,id,['area_ha','yield_kg_ha','price_rs_q'].includes(id)?0.001:0,id==='commission_pct'?100:1e8,''))
+for(const id of base) $('base').append(input(id,id,['area_ha','yield_kg_ha','price_rs_q'].includes(id)?0.001:0,id==='commission_pct'?100:id==='rain_mm'?10000:1e8,''))
 for(const id of changes) $('adjust').append(input(id,id+'_change_pct',-100,1000,0))
 let current,quotes,profit,connected=false,revision=0,marketRevision=0,profitRevision=0
 function translate(){
@@ -92,6 +92,7 @@ function render(){
  $('result').innerHTML=profit?.error?t(profit.error):profit?'<div class="pair">'+card('before',profit.original)+card('after',profit.changed)+'</div>'+t('difference')+' '+money(profit.profit_change_rs)+'<p>'+t('range')+' '+profit.rain_sensitivity_rs.map(money).join(' – ')+'</p>':''
 }
 async function loadEstimate(body){
+ clearAnswer()
  const id=++revision
  current=null
  render()
@@ -103,6 +104,7 @@ async function loadEstimate(body){
  render()
 }
 async function loadQuotes(){
+ clearAnswer()
  const id=++marketRevision
  quotes=null
  render()
@@ -122,7 +124,7 @@ $('weather').onsubmit=e=>{
  if(lines[0].trim()==='rain_mm,min_c,max_c') lines.shift()
  const rows=lines.map(line=>line.split(',').map(v=>v.trim()?Number(v):NaN))
  const history=$('history').value.split(',').map(Number)
- if(rows.length!==90||rows.some(r=>r.length!==3||!r.every(Number.isFinite))||![2,3].includes(history.length)||history.some(v=>!(v>0))){
+ if(rows.length!==90||rows.some(r=>r.length!==3||!r.every(Number.isFinite))||![2,3].includes(history.length)||history.some(v=>!Number.isFinite(v)||v<=0)){
   revision++;current={error:'bad'};render();return
  }
  loadEstimate({crop:$('crop').value,prior_yields_kg_ha:history,weather:rows.map(([rain_mm,min_c,max_c])=>({rain_mm,min_c,max_c}))})
@@ -130,6 +132,9 @@ $('weather').onsubmit=e=>{
 $('scenario').oninput=()=>{profitRevision++;profit=null;render()}
 $('scenario').onsubmit=async e=>{
  e.preventDefault()
+ clearAnswer()
+ profit=null
+ render()
  const id=++profitRevision
  const data={crop:$('crop').value}
  for(const [key,value] of new FormData(e.target)) data[key]=Number(value)
@@ -163,6 +168,7 @@ $('locate').onclick=()=>{
 }
 $('mapForm').onsubmit=async e=>{
  e.preventDefault()
+ clearAnswer()
  const id=++mapRevision
  mapData=null;mapMessage='loading';renderMap()
  const query=new URLSearchParams({lat:$('lat').value,lon:$('lon').value,end:$('end').value})

@@ -35,6 +35,18 @@ const words = {
  origin:['आधार तिथि','As of'],target:['अनुमान की तारीख','Forecast date'],q:['प्रति क्विंटल','per quintal'],
  loss:['घाटा','Loss'],gain:['मुनाफ़ा','Profit']
 }
+Object.assign(words,{
+ assistant:['कृषि सहायक','Farm assistant'],askHelp:['चुनी गई फसल और डैशबोर्ड के आँकड़ों पर सवाल पूछें।','Ask about the selected crop and dashboard results.'],
+ question:['आपका सवाल','Your question'],ask:['पूछें','Ask'],
+ unknown:['उपज, जोखिम, मंडी भाव, मुनाफ़ा या NDVI के बारे में पूछें।','Ask about yield, risk, mandi prices, profit or NDVI.'],
+ missingProfit:['पहले मुनाफ़ा और घाटा में अपनी लागत और भाव भरकर गणना करें।','Calculate your scenario under Profit and loss first.'],
+ missingMap:['पहले उपग्रह मानचित्र में अपना स्थान और तारीख चुनकर NDVI देखें।','Choose coordinates and a date in Satellite map, then view NDVI.'],
+ noEstimate:['इस चयन के लिए उपज या जोखिम का अनुमान उपलब्ध नहीं है।','No estimate available for this selection.'],
+ highest:['सबसे ऊँचा अनुमानित भाव','Highest forecast price'],
+ selectCrop:['पहले सही फसल चुनें।','Select the requested crop first.'],
+ notLive:['2017 का पुराना अनुमान, आज का भाव नहीं।','Historical forecast from 2017, not a current quote.'],
+ weatherSource:['आपके मौसम के आँकड़े','Your weather observations']
+})
 const places={"AGAR MALWA": "आगर-मालवा", "ALIRAJPUR": "अलीराजपुर", "ANUPPUR": "अनूपपुर", "ASHOKNAGAR": "अशोकनगर", "BALAGHAT": "बालाघाट", "BARWANI": "बड़वानी", "BETUL": "बैतूल", "BHIND": "भिंड", "BHOPAL": "भोपाल", "BURHANPUR": "बुरहानपुर", "CHHATARPUR": "छतरपुर", "CHHINDWARA": "छिंदवाड़ा", "DAMOH": "दमोह", "DATIA": "दतिया", "DEWAS": "देवास", "DHAR": "धार", "DINDORI": "डिंडोरी", "GUNA": "गुना", "GWALIOR": "ग्वालियर", "HARDA": "हरदा", "HOSHANGABAD": "होशंगाबाद", "INDORE": "इंदौर", "JABALPUR": "जबलपुर", "JHABUA": "झाबुआ", "KATNI": "कटनी", "KHANDWA": "खंडवा", "KHARGONE": "खरगोन", "MANDLA": "मंडला", "MANDSAUR": "मंदसौर", "MORENA": "मुरैना", "NARSINGHPUR": "नरसिंहपुर", "NEEMUCH": "नीमच", "PANNA": "पन्ना", "RAISEN": "रायसेन", "RAJGARH": "राजगढ़", "RATLAM": "रतलाम", "REWA": "रीवा", "SAGAR": "सागर", "SATNA": "सतना", "SEHORE": "सीहोर", "SEONI": "सिवनी", "SHAHDOL": "शहडोल", "SHAJAPUR": "शाजापुर", "SHEOPUR": "श्योपुर", "SHIVPURI": "शिवपुरी", "SIDHI": "सीधी", "SINGRAULI": "सिंगरौली", "TIKAMGARH": "टीकमगढ़", "UJJAIN": "उज्जैन", "UMARIA": "उमरिया", "VIDISHA": "विदिशा"}
 let lang=localStorage.getItem('language')==='en'?1:0
 const t=k=>words[k][lang]
@@ -168,3 +180,75 @@ request('/api/districts').then(list=>{
  loadEstimate()
 }).catch(()=>{current={error:'error'};render()})
 loadQuotes()
+const suggestions=['yield','risk','market','profit','satellite']
+for(const key of suggestions){
+ const button=document.createElement('button')
+ button.type='button'
+ button.dataset.t=key
+ button.textContent=t(key)
+ button.onclick=()=>{
+   $('question').value=key==='satellite'?'NDVI':t(key)
+   $('ask').requestSubmit()
+ }
+ $('suggestions').append(button)
+}
+let questionId=0
+function clearAnswer(){
+ questionId++
+ $('answers').textContent=''
+}
+document.querySelectorAll('select, #scenario, #mapForm, #weather, #lang').forEach(el=>{
+ el.addEventListener('input',clearAnswer)
+ el.addEventListener('change',clearAnswer)
+})
+$('lang').addEventListener('click',clearAnswer)
+$('restore').addEventListener('click',clearAnswer)
+function describe(topics,question,prices){
+ const lines=[]
+ const crop=$('crop').value
+ const label=t(crop==='Wheat'?'wheat':'soy')
+ const source=current?.cutoff?place(current.district)+' · '+current.cutoff:t('weatherSource')
+ for(const topic of topics){
+   if(topic==='yield'||topic==='risk'){
+     if(current?.yield_kg_ha==null){lines.push(t('noEstimate'));continue}
+     const value=topic==='yield'?fmt(current.yield_kg_ha)+' '+t('unit'):fmt(current.decline_probability*100)+'% · '+t('riskHelp')
+     lines.push(label+' · '+source+'\n'+t(topic)+' '+value)
+   }
+   if(topic==='market'){
+     const specific=prices.filter(q=>question.toUpperCase().includes(q.market)||question.includes(places[q.market]))
+     const chosen=specific.length?specific:prices
+     const best=chosen.reduce((a,b)=>a.forecast>b.forecast?a:b)
+     lines.push(label+' · '+t('notLive')+'\n'+chosen.map(q=>place(q.market)+' · '+money(q.forecast)+' '+t('q')+' · '+q.target_date).join('\n'))
+     if(chosen.length>1)lines.push(t('highest')+' · '+place(best.market))
+   }
+   if(topic==='profit'){
+     if(!profit?.changed){lines.push(t('missingProfit'));continue}
+     const amount=x=>t(x<0?'loss':'gain')+' '+money(Math.abs(x))
+     lines.push(label+' · '+t('before')+' '+amount(profit.original.profit_rs)+'\n'+t('after')+' '+amount(profit.changed.profit_rs)+'\n'+t('difference')+' '+money(profit.profit_change_rs))
+   }
+   if(topic==='ndvi'){
+     lines.push(mapData?mapData.date+' · '+t('mean')+' '+mapData.mean_ndvi+' · '+t('clear')+' '+mapData.coverage_pct+'%\n'+t('mask'):t('missingMap'))
+   }
+ }
+ return lines.join('\n\n')||t('unknown')
+}
+$('ask').onsubmit=async event=>{
+ event.preventDefault()
+ const question=$('question').value.trim()
+ const id=++questionId
+ $('answers').textContent=t('loading')
+ try{
+   const {topics}=await request('/api/assistant',{question})
+   if(id!==questionId)return
+   const crop=$('crop').value
+   if((crop==='Wheat'&&/soy|सोया/i.test(question))||(crop==='Soyabean'&&/wheat|गेह|gehu/i.test(question))){
+     $('answers').textContent=t('selectCrop');return
+   }
+   let prices=[]
+   if(topics.includes('market')){
+     const horizon=question.match(/\b(7|15|30)\b/)?.[1]||$('horizon').value
+     prices=(await request('/api/mandi?crop='+crop+'&horizon='+horizon)).forecasts
+   }
+   if(id===questionId)$('answers').textContent=describe(topics,question,prices)
+ }catch{if(id===questionId)$('answers').textContent=t('error')}
+}

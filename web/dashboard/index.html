@@ -10,7 +10,7 @@
 <body>
 <header><div class="wrap"><strong>AgriTwin <span>AI</span></strong><span id="health" role="status"></span><button id="lang" lang="en">English</button></div></header>
 <main class="wrap">
-<div class="intro"><div><small data-t="region"></small><h1 data-t="title"></h1></div><nav><a href="#satellite" data-t="satellite"></a><a href="#prices" data-t="market"></a><a href="#profit" data-t="profit"></a></nav></div>
+<div class="intro"><div><small data-t="region"></small><h1 data-t="title"></h1></div><nav><a href="#assistant" data-t="assistant"></a><a href="#satellite" data-t="satellite"></a><a href="#prices" data-t="market"></a><a href="#profit" data-t="profit"></a></nav></div>
 <section class="panel">
 <div class="filters">
 <label><span data-t="crop"></span><select id="crop"><option value="Soyabean" data-t="soy"></option><option value="Wheat" data-t="wheat"></option></select></label>
@@ -31,6 +31,16 @@
 <textarea id="daily" required rows="5" placeholder="rain_mm,min_c,max_c" aria-label="rain_mm,min_c,max_c"></textarea>
 <button data-t="predict"></button><button type="button" id="restore" data-t="restore"></button>
 </form></details>
+</section>
+<section id="assistant" class="panel">
+<h2 data-t="assistant"></h2>
+<p data-t="askHelp"></p>
+<div id="suggestions"></div>
+<form id="ask">
+<label><span data-t="question"></span><input id="question" maxlength="350" required autocomplete="off"></label>
+<button data-t="ask"></button>
+</form>
+<div id="answers" role="log" aria-live="polite"></div>
 </section>
 <section id="satellite" class="panel">
 <h2 data-t="satellite"></h2>

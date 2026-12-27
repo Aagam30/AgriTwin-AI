@@ -153,4 +153,7 @@ def districts():
 from backend.satellite import router as satellite_router
 app.include_router(satellite_router)
 
+from backend.assistant import router as assistant_router
+app.include_router(assistant_router)
+
 app.mount("/", StaticFiles(directory=ROOT / "web" / "dashboard", html=True), name="dashboard")

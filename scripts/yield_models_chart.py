@@ -1,0 +1,25 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+p=pd.read_csv('reports/predictions/yield_models_predictions.csv')
+m=pd.read_csv('reports/metrics/yield_models_metrics.csv')
+s=p.query("day==90 and model=='Ridge'").groupby(['crop','year'])[['yield_kg_ha','predicted']].mean()
+print(s.round(1))
+print(m.query("year!='all' and split=='test'").round(1).to_string(index=False))
+a=pd.read_csv('data/features/yield_features.csv')
+print(a.groupby(['crop','year']).yield_kg_ha.mean().round().unstack())
+print(a.query("split=='test'").prior_yield_mean.isna().sum())
+fig,axes=plt.subplots(1,2,figsize=(11,5))
+for ax,crop in zip(axes,['Soyabean','Wheat']):
+    d=p.query("crop==@crop and day==90")
+    actual=d.query("model=='History'").groupby('year').yield_kg_ha.mean()
+    ax.plot(actual.index,actual,'o-',color='#172a3b',lw=3,label='Observed')
+    for name,color in [('History','#b06e10'),('Ridge','#008264'),('Forest','#6876bc')]:
+        line=d[d.model==name].groupby('year').predicted.mean()
+        ax.plot(line.index,line,'o--',label=name,color=color)
+    ax.set(title=crop,xticks=[2011,2012,2013],ylabel='Mean yield (kg/ha)',xlabel='Crop year')
+    ax.grid(alpha=.2)
+    ax.spines[['top','right']].set_visible(False)
+axes[0].legend(frameon=False)
+fig.suptitle('Day 90 forecasts by crop year | MP district averages',fontsize=15)
+fig.tight_layout()
+fig.savefig('reports/figures/yield_models_forecasts.png',dpi=160)

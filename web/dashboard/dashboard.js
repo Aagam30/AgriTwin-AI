@@ -64,6 +64,7 @@ function input(key,id,min,max,initial){
 }
 for(const id of base) $('base').append(input(id,id,['area_ha','yield_kg_ha','price_rs_q'].includes(id)?0.001:0,id==='commission_pct'?100:id==='rain_mm'?10000:1e8,''))
 for(const id of changes) $('adjust').append(input(id,id+'_change_pct',-100,1000,0))
+let questionId=0
 let current,quotes,profit,connected=false,revision=0,marketRevision=0,profitRevision=0
 function translate(){
  document.documentElement.lang=lang?'en':'hi'
@@ -198,7 +199,6 @@ for(const key of suggestions){
  }
  $('suggestions').append(button)
 }
-let questionId=0
 function clearAnswer(){
  questionId++
  $('answers').textContent=''

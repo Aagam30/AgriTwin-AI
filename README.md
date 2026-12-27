@@ -4,7 +4,13 @@ Madhya Pradesh soybean and wheat research prototype. Open [mandi comparison](web
 
 ## Coverage
 
-The dashboard replays 2012–2013 yield and risk estimates for MP districts with sufficient history. Custom predictions use the same MP-trained models. Mandi forecasts use historical MP prices. The profit calculator accepts user-entered prices and costs, with rainfall sensitivity estimated from MP data. Sentinel-2 coverage is limited to 20–27° N and 74–83° E, a rectangle that extends beyond the state boundary.
+The dashboard replays 2012ï¿½2013 yield and risk estimates for MP districts with sufficient history. Custom predictions use the same MP-trained models. Mandi forecasts use historical MP prices. The profit calculator accepts user-entered prices and costs, with rainfall sensitivity estimated from MP data. Sentinel-2 coverage is limited to 20ï¿½27ï¿½ N and 74ï¿½83ï¿½ E, a rectangle that extends beyond the state boundary.
+
+## Google sign-in
+
+Create a Google OAuth web client with the exact authorized redirect URI **http://127.0.0.1:8014/api/account/callback**. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the ignored local .env file or the shell before running Docker Compose. For HTTPS hosting set AGRITWIN_ORIGIN to the public origin and register its matching callback. Keep secrets outside Git. For local Python runs, export the variables in the shell.
+
+The first verified Google login creates a profile. Sessions expire after seven days. The Docker volume farmers stores profiles and farms across container replacements. Local Python runs use private/farmers.sqlite3. Run **python -m backend.test_account** for isolated account checks with a simulated Google response.
 
 ## Local dashboard
 

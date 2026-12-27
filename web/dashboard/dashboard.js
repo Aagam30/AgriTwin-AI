@@ -1,5 +1,12 @@
 const $ = id => document.getElementById(id)
 const words = {
+ account:['प्रोफ़ाइल और खेत','Profile and farms'],login:['Google से लॉगिन या पंजीकरण','Sign in or register with Google'],
+ logout:['लॉग आउट','Sign out'],name:['नाम','Name'],village:['गाँव','Village'],saveProfile:['प्रोफ़ाइल सहेजें','Save profile'],
+ farms:['मेरे खेत','My farms'],farmName:['खेत का नाम','Farm name'],area:['क्षेत्रफल (हेक्टेयर)','Area (ha)'],
+ saveFarm:['खेत सहेजें','Save farm'],useFarm:['खेत चुनें','Use farm'],removeFarm:['हटाएँ','Delete'],
+ confirmFarm:['यह खेत हटाएँ?','Delete this farm?'],saved:['सहेज लिया','Saved'],
+ unavailable:['Google लॉगिन अभी उपलब्ध नहीं है।','Google sign-in is unavailable.'],
+ failed:['लॉगिन विफल। फिर कोशिश करें।','Sign-in failed. Try again.'],
  satellite:['उपग्रह मानचित्र','Satellite map'],lat:['अक्षांश','Latitude'],lon:['देशांतर','Longitude'],
  end:['अंतिम तारीख','End date'],view:['NDVI देखें','View NDVI'],locate:['मेरी जगह','My location'],
  satHelp:['उदाहरण के निर्देशांक बदलें। चुनी तारीख तक पिछले 30 दिनों में 400 × 400 मीटर का क्षेत्र देखें। यह खेत की सीमा या रोग की पहचान नहीं है।','Replace the sample coordinates. View a 400 × 400 m area from the previous 30 days. This does not identify field boundaries or disease.'],
@@ -66,14 +73,19 @@ for(const id of base) $('base').append(input(id,id,['area_ha','yield_kg_ha','pri
 for(const id of changes) $('adjust').append(input(id,id+'_change_pct',-100,1000,0))
 let questionId=0
 let current,quotes,profit,connected=false,revision=0,marketRevision=0,profitRevision=0
+function translateFarm(info){
+ const {district,crop,area}=info.dataset
+ info.textContent=place(district)+" · "+t(crop==="Wheat"?"wheat":"soy")+" · "+area+" ha"
+}
 function translate(){
+ document.querySelectorAll("#savedFarms small").forEach(translateFarm)
  document.documentElement.lang=lang?'en':'hi'
  document.title='AgriTwin AI | '+t('title')
  $('horizon').setAttribute('aria-label',t('days'))
  $('lang').textContent=lang?'हिन्दी':'English'
  $('lang').lang=lang?'hi':'en'
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t))
- for(const option of $('district').options) option.textContent=place(option.value)
+ for(const option of document.querySelectorAll('#district option,#farm [name=district] option')) option.textContent=place(option.value)
  $('health').textContent=t(connected?'online':'offline')
  render()
  renderMap()
@@ -183,6 +195,8 @@ translate()
 request('/health').then(()=>{connected=true;translate()}).catch(()=>{})
 request('/api/districts').then(list=>{
  for(const name of list) $('district').add(new Option(place(name),name))
+ accountForm.elements.district.innerHTML=$('district').innerHTML
+ accountForm.elements.crop.innerHTML=$('crop').innerHTML
  $('district').value='INDORE'
  loadEstimate()
 }).catch(()=>{current={error:'error'};render()})
@@ -258,3 +272,87 @@ $('ask').onsubmit=async event=>{
    if(id===questionId)$('answers').textContent=describe(topics,question,prices)
  }catch{if(id===questionId)$('answers').textContent=t('error')}
 }
+
+const accountForm=$('farm')
+const profileForm=$('profile')
+let accountBusy=false
+async function updateAccount(path='',method='GET',body){
+ if(accountBusy)return
+ accountBusy=true
+ const status=$('accountStatus')
+ try{
+  if(path){
+   const result=await fetch('/api/account'+path,{method,headers:{'Content-Type':'application/json','X-AgriTwin':'dashboard'},body:JSON.stringify(body)})
+   if(!result.ok && result.status!==401)throw Error()
+  }
+  const result=await fetch('/api/account',{cache:'no-store'})
+  if(!result.ok)throw Error()
+  const {profile,farms,enabled}=await result.json()
+  $('private').hidden=!profile
+  $('login').hidden=!!profile||!enabled
+  $('savedFarms').replaceChildren()
+  status.dataset.t=profile?(path?'saved':''):!enabled?'unavailable':location.search.includes('login=failed')?'failed':''
+  status.textContent=status.dataset.t?t(status.dataset.t):''
+  if(!status.dataset.t)delete status.dataset.t
+  if(!profile){
+   profileForm.reset()
+   accountForm.reset()
+   $('email').textContent=''
+   return
+  }
+  $('email').textContent=profile.email
+  profileForm.elements.name.value=profile.name
+  profileForm.elements.village.value=profile.village
+  if(path==='/farms')accountForm.reset()
+  for(const farm of farms){
+   const row=document.createElement('article')
+   const title=document.createElement('strong')
+   title.textContent=farm.name
+   const info=document.createElement('small')
+   info.dataset.district=farm.district
+   info.dataset.crop=farm.crop
+   info.dataset.area=farm.area
+   translateFarm(info)
+   row.append(title,info)
+   for(const key of ['useFarm','removeFarm']){
+    const button=document.createElement('button')
+    button.dataset.t=key
+    button.textContent=t(key)
+    button.onclick=()=>{
+     if(key==='removeFarm'){
+      if(confirm(t('confirmFarm')))updateAccount('/farms/'+farm.id,'DELETE')
+      return
+     }
+     $('district').value=farm.district
+     $('crop').value=farm.crop
+     $('crop').dispatchEvent(new Event('change',{bubbles:true}))
+     const area=document.querySelector('#scenario [name=area_ha]')
+     area.value=farm.area
+     area.dispatchEvent(new Event('input',{bubbles:true}))
+     $('lat').value=farm.lat??""
+     $('lon').value=farm.lon??""
+     $('mapForm').dispatchEvent(new Event("input",{bubbles:true}))
+     $('crop').focus()
+    }
+    row.append(button)
+   }
+   $('savedFarms').append(row)
+  }
+ }catch{
+  status.dataset.t='error'
+  status.textContent=t('error')
+ }finally{accountBusy=false}
+}
+profileForm.onsubmit=e=>{
+ e.preventDefault()
+ updateAccount('/profile','PUT',Object.fromEntries(new FormData(profileForm)))
+}
+accountForm.onsubmit=e=>{
+ e.preventDefault()
+ const data=Object.fromEntries(new FormData(accountForm))
+ for(const key of ['lat','lon'])data[key]=data[key]===''?null:Number(data[key])
+ updateAccount('/farms','POST',data)
+}
+$('logout').onclick=()=>updateAccount('/logout','POST').then(()=>location.replace('/'))
+if(location.hash==='#account')$('account').open=true
+updateAccount()

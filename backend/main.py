@@ -6,6 +6,7 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from backend.satellite import router as satellite_router
+from backend.account import router as account_router
 from backend.assistant import router as assistant_router
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from scripts.yield_features import features
@@ -154,5 +155,6 @@ def districts():
 app.include_router(satellite_router)
 
 app.include_router(assistant_router)
+app.include_router(account_router)
 
 app.mount("/", StaticFiles(directory=ROOT / "web" / "dashboard", html=True), name="dashboard")

@@ -11,6 +11,30 @@
 <header><div class="wrap"><strong>AgriTwin <span>AI</span></strong><span id="health" role="status"></span><button id="lang" lang="en">English</button></div></header>
 <main class="wrap">
 <div class="intro"><div><small data-t="region"></small><h1 data-t="title"></h1></div><nav><a href="#assistant" data-t="assistant"></a><a href="#satellite" data-t="satellite"></a><a href="#prices" data-t="market"></a><a href="#profit" data-t="profit"></a></nav></div>
+<details class="panel" id="account">
+<summary data-t="account"></summary>
+<p id="accountStatus" role="status"></p>
+<a href="/api/account/login" id="login" data-t="login" hidden></a>
+<div id="private" hidden>
+<div class="heading"><p id="email"></p><button id="logout" data-t="logout"></button></div>
+<form id="profile" class="fields">
+<label><span data-t="name"></span><input name="name" maxlength="100" required></label>
+<label><span data-t="village"></span><input name="village" maxlength="100"></label>
+<button data-t="saveProfile"></button>
+</form>
+<h2 data-t="farms"></h2>
+<div id="savedFarms"></div>
+<form id="farm" class="fields">
+<label><span data-t="farmName"></span><input name="name" maxlength="100" required></label>
+<label><span data-t="district"></span><select name="district" required></select></label>
+<label><span data-t="crop"></span><select name="crop"></select></label>
+<label><span data-t="area"></span><input name="area" type="number" min="0.001" max="100000" step="any" required></label>
+<label><span data-t="lat"></span><input name="lat" type="number" min="20" max="27" step="any"></label>
+<label><span data-t="lon"></span><input name="lon" type="number" min="74" max="83" step="any"></label>
+<button data-t="saveFarm"></button>
+</form>
+</div>
+</details>
 <section class="panel">
 <div class="filters">
 <label><span data-t="crop"></span><select id="crop"><option value="Soyabean" data-t="soy"></option><option value="Wheat" data-t="wheat"></option></select></label>

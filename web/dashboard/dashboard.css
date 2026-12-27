@@ -29,3 +29,6 @@ details{margin:18px 0 0}summary{padding:6px 0}textarea{margin-top:10px}#result{m
 #answers{white-space:pre-line;overflow-wrap:anywhere}
 #answers:not(:empty){background:#f4f6ee;padding:16px;border-radius:12px;margin-top:16px}
 #ask{margin-top:14px}
+#account .fields{margin-top:16px;align-items:end}
+#account h2{margin-top:24px}#email{overflow-wrap:anywhere;margin-right:auto}
+#savedFarms article{margin-top:12px}#savedFarms button{margin:10px 8px 0 0}#savedFarms strong{font-size:20px}

@@ -13,7 +13,9 @@ COPY reports/metrics/weather_stats.csv reports/metrics/
 COPY reports/predictions/mandi_forecasts_selected.csv reports/predictions/
 COPY models/risk/*_Logistic.joblib models/risk/
 COPY models/yield/Soyabean_90_History.joblib models/yield/Wheat_90_Ridge.joblib models/yield/
+ENV AGRITWIN_DB=/var/lib/agritwin/farmers.sqlite3
+RUN mkdir -p /var/lib/agritwin && chown 10001:10001 /var/lib/agritwin
 USER 10001:10001
 EXPOSE 8000
 HEALTHCHECK --interval=20s --timeout=5s --start-period=30s --retries=3 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=4)"
-CMD ["python","-m","uvicorn","backend.main:app","--host","0.0.0.0","--port","8000"]
+CMD ["python","-m","uvicorn","backend.main:app","--host","0.0.0.0","--port","8000", "--no-access-log"]

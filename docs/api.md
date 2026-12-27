@@ -10,3 +10,5 @@ From the repository root run python -m pip install -r requirements.txt, then pyt
 The API is stateless and has no account integration. Use the trusted model files distributed with this repository.
 
 Open http://127.0.0.1:8000/ for the bilingual dashboard. GET /api/districts serves the historical district list. The dashboard uses same-origin requests and needs no separate frontend server.
+
+GET /api/ndvi accepts lat, lon and optional end (YYYY-MM-DD). It selects a Sentinel-2 L2A scene from the preceding month via Earth Search, reads 10 m red and NIR reflectance with STAC scale and offset, and retains SCL classes 4 and 5 using nearest-neighbor 20 m masking. The 400 m square is aligned to the cloud-mask grid. Null pixels are excluded from the mean. The dashboard provides a sample location and historical date. This is vegetation monitoring, not a field boundary or disease diagnosis.

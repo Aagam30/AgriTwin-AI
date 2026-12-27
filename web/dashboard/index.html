@@ -10,7 +10,7 @@
 <body>
 <header><div class="wrap"><strong>AgriTwin <span>AI</span></strong><span id="health" role="status"></span><button id="lang" lang="en">English</button></div></header>
 <main class="wrap">
-<div class="intro"><div><small data-t="region"></small><h1 data-t="title"></h1></div><nav><a href="#prices" data-t="market"></a><a href="#profit" data-t="profit"></a></nav></div>
+<div class="intro"><div><small data-t="region"></small><h1 data-t="title"></h1></div><nav><a href="#satellite" data-t="satellite"></a><a href="#prices" data-t="market"></a><a href="#profit" data-t="profit"></a></nav></div>
 <section class="panel">
 <div class="filters">
 <label><span data-t="crop"></span><select id="crop"><option value="Soyabean" data-t="soy"></option><option value="Wheat" data-t="wheat"></option></select></label>
@@ -31,6 +31,25 @@
 <textarea id="daily" required rows="5" placeholder="rain_mm,min_c,max_c" aria-label="rain_mm,min_c,max_c"></textarea>
 <button data-t="predict"></button><button type="button" id="restore" data-t="restore"></button>
 </form></details>
+</section>
+<section id="satellite" class="panel">
+<h2 data-t="satellite"></h2>
+<p data-t="satHelp"></p>
+<form id="mapForm">
+<div class="fields">
+<label><span data-t="lat"></span><input id="lat" type="number" min="20" max="27" step="any" value="22.66" required></label>
+<label><span data-t="lon"></span><input id="lon" type="number" min="74" max="83" step="any" value="75.8" required></label>
+<label><span data-t="end"></span><input id="end" type="date" min="2018-01-01" value="2025-02-01" required></label>
+</div>
+<button data-t="view"></button><button type="button" id="locate" data-t="locate"></button>
+</form>
+<p id="mapStatus" role="status"></p>
+<div id="mapView" hidden>
+<canvas id="ndvi" width="40" height="40" aria-label="NDVI"></canvas>
+<div><strong id="summary"></strong><p id="scene"></p>
+<div class="scale"></div><small data-t="legend"></small>
+<p data-t="mask"></p><small>Copernicus Sentinel-2 L2A · Earth Search</small></div>
+</div>
 </section>
 <section id="prices" class="panel">
 <div class="heading"><h2 data-t="market"></h2><select id="horizon" aria-label="Forecast horizon"><option value="7">7</option><option value="15">15</option><option value="30">30</option></select><span data-t="days"></span></div>

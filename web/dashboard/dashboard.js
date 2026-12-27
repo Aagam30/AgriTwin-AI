@@ -1,5 +1,14 @@
 const $ = id => document.getElementById(id)
 const words = {
+ satellite:['उपग्रह मानचित्र','Satellite map'],lat:['अक्षांश','Latitude'],lon:['देशांतर','Longitude'],
+ end:['अंतिम तारीख','End date'],view:['NDVI देखें','View NDVI'],locate:['मेरी जगह','My location'],
+ satHelp:['उदाहरण के निर्देशांक बदलें। चुनी तारीख तक पिछले 30 दिनों में 400 × 400 मीटर का क्षेत्र देखें। यह खेत की सीमा या रोग की पहचान नहीं है।','Replace the sample coordinates. View a 400 × 400 m area from the previous 30 days. This does not identify field boundaries or disease.'],
+ legend:['कम वनस्पति ← NDVI → अधिक वनस्पति','Low vegetation ← NDVI → high vegetation'],
+ mask:['धूसर रंग में बादल, पानी या अनुपलब्ध पिक्सेल हैं। उत्तर ऊपर है।','Grey marks clouds, water or unavailable pixels. North is up.'],
+ clear:['उपयोगी क्षेत्र','Usable area'],mean:['औसत NDVI','Mean NDVI'],
+ mapError:['चित्र उपलब्ध नहीं है। स्थान या तारीख बदलें।','Image unavailable. Try another location or date.'],
+ gpsError:['स्थान नहीं मिला। निर्देशांक भरें।','Location unavailable. Enter coordinates manually.'],
+
  region:['मध्य प्रदेश','Madhya Pradesh'],title:['किसान डैशबोर्ड','Farm dashboard'],
  crop:['फसल','Crop'],soy:['सोयाबीन','Soybean'],wheat:['गेहूँ','Wheat'],
  district:['जिला','District'],year:['फसल वर्ष','Crop year'],yield:['अनुमानित उपज','Estimated yield'],
@@ -54,6 +63,7 @@ function translate(){
  for(const option of $('district').options) option.textContent=place(option.value)
  $('health').textContent=t(connected?'online':'offline')
  render()
+ renderMap()
 }
 $('lang').onclick=()=>{lang=1-lang;localStorage.setItem('language',lang?'en':'hi');translate()}
 async function request(path,body){
@@ -114,6 +124,41 @@ $('scenario').onsubmit=async e=>{
  try{const result=await request('/api/profit',data);if(id===profitRevision)profit=result}
  catch{if(id===profitRevision)profit={error:'error'}}
  render()
+}
+let mapData, mapMessage, mapRevision=0
+$('end').max=new Date().toISOString().slice(0,10)
+function renderMap(){
+ $('mapStatus').textContent=mapMessage?t(mapMessage):''
+ $('mapView').hidden=!mapData
+ if(!mapData)return
+ $('summary').textContent=t('mean')+' '+mapData.mean_ndvi+' · '+t('clear')+' '+mapData.coverage_pct+'%'
+ $('scene').textContent=mapData.date+' · '+mapData.scene
+ const ctx=$('ndvi').getContext('2d')
+ const palette=['#c89457','#e6c974','#bccb70','#78ac55','#3f854a','#14583a']
+ mapData.pixels.forEach((row,y)=>row.forEach((v,x)=>{
+   ctx.fillStyle=v===null?'#bbc3c5':palette[Math.max(0,Math.min(5,Math.floor(v*7)))]
+   ctx.fillRect(x,y,1,1)
+ }))
+}
+$('mapForm').oninput=()=>{mapRevision++;mapData=null;mapMessage=null;renderMap()}
+$('locate').onclick=()=>{
+ if(!navigator.geolocation){mapMessage='gpsError';renderMap();return}
+ navigator.geolocation.getCurrentPosition(({coords})=>{
+   $('lat').value=coords.latitude.toFixed(5)
+   $('lon').value=coords.longitude.toFixed(5)
+   $('mapForm').oninput()
+ },()=>{mapMessage='gpsError';renderMap()},{timeout:10000})
+}
+$('mapForm').onsubmit=async e=>{
+ e.preventDefault()
+ const id=++mapRevision
+ mapData=null;mapMessage='loading';renderMap()
+ const query=new URLSearchParams({lat:$('lat').value,lon:$('lon').value,end:$('end').value})
+ try{
+   const result=await request('/api/ndvi?'+query)
+   if(id===mapRevision){mapData=result;mapMessage=null}
+ }catch{if(id===mapRevision)mapMessage='mapError'}
+ renderMap()
 }
 translate()
 request('/health').then(()=>{connected=true;translate()}).catch(()=>{})

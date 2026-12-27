@@ -150,4 +150,7 @@ from fastapi.staticfiles import StaticFiles
 def districts():
     return table("data/processed/points.csv").district.tolist()
 
+from backend.satellite import router as satellite_router
+app.include_router(satellite_router)
+
 app.mount("/", StaticFiles(directory=ROOT / "web" / "dashboard", html=True), name="dashboard")

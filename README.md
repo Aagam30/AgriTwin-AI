@@ -59,3 +59,7 @@ data/processed/mp_mandi.csv retains source rows. Prices in INR per quintal, arri
 ## Farmer accounts
 
 [Google login and farm registration](docs/farmer_portal.md) use the portal and supabase folders. The hosted project requires configuration.
+
+## Backend
+
+[FastAPI setup and endpoints](docs/api.md)

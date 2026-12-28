@@ -12,6 +12,8 @@ Create a Google OAuth web client with the exact authorized redirect URI **http:/
 
 The first verified Google login creates a profile. Sessions expire after seven days. The Docker volume farmers stores profiles and farms across container replacements. Local Python runs use private/farmers.sqlite3. Run **python -m backend.test_account** for isolated account checks with a simulated Google response.
 
+For Vercel production, configure the Google web client with the HTTPS callback and store the OAuth keys and AGRITWIN_ORIGIN in production environment variables. Connect Neon with DATABASE_URL or DATABASE_URL_UNPOOLED. Account storage uses PostgreSQL on Vercel and the local SQLite database in Docker. The databases are independent.
+
 ## Local dashboard
 
 Run **docker compose up -d --build** from the repository root. Open the [dashboard](http://127.0.0.1:8014/) or [FastAPI docs](http://127.0.0.1:8014/docs). Set AGRITWIN_PORT to use another local port. The Sentinel-2 map requires internet access.

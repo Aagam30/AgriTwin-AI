@@ -20,7 +20,8 @@ def sign_in(client, subject):
 
 def run():
     headers = {"origin": account.origin, "x-agritwin": "dashboard"}
-    with TemporaryDirectory() as tmp, patch.object(account, "enabled", True), \
+    with TemporaryDirectory() as tmp, patch.object(account, "database_url", None), patch.object(account, "production", False), \
+            patch.object(account, "enabled", True), \
             patch.object(account, "path", Path(tmp)/"test.sqlite3"):
         first, second = [TestClient(app, follow_redirects=False, headers=headers) for _ in range(2)]
         base = "/api/account"

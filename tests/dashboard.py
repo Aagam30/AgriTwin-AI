@@ -27,7 +27,7 @@ def check(browser,width):
     expect(page.locator("#estimate")).not_to_have_text("—")
     ask("yield and risk","20%")
     ask("NDVI","Choose coordinates")
-    page.locator("summary").first.click()
+    page.locator("summary[data-t=custom]").click()
     page.fill("#history","1000,1200")
     page.fill("#daily","1,20,30\n"*90)
     page.click("#weather button")

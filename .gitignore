@@ -8,3 +8,4 @@ dist-check/
 private/
 *.sqlite3*
 client_secret*.json
+backend/libexpat.so.1

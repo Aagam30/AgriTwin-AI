@@ -2,7 +2,9 @@
   "functions": {
     "backend/main.py": {
       "maxDuration": 60,
-      "excludeFiles": "{portal/**,data/raw/**,reports/figures/**,tests/**,backend/test_*.py,docs/**}"
+      "excludeFiles": "{portal/**,data/raw/**,reports/figures/**,tests/**,backend/test_*.py,docs/**}",
+      "includeFiles": "backend/libexpat.so.1"
     }
-  }
+  },
+  "buildCommand": "python scripts/vercel_runtime.py"
 }

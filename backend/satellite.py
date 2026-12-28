@@ -3,6 +3,14 @@ from datetime import date, timedelta
 from functools import lru_cache
 import numpy as np
 import requests
+import ctypes
+from pathlib import Path
+
+# Vercel's Python runtime lacks the system Expat library required by GDAL.
+expat = Path(__file__).with_name("libexpat.so.1")
+if expat.is_file():
+    ctypes.CDLL(str(expat))
+
 import rasterio
 from rasterio.warp import transform
 from rasterio.windows import Window
